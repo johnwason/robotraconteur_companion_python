@@ -48,6 +48,9 @@ class AttributesUtil(object):
         return False
 
     def _try_add_identifier_list(self, o, name, id_list):
+        # A VarValue list (DeviceInfo.extended["tags"] from InfoParser), or a plain list
+        if isinstance(id_list, RR.VarValue):
+            id_list = id_list.data
         tags_str_list = []
         if id_list is not None and len(id_list) > 0:
             for x in id_list:

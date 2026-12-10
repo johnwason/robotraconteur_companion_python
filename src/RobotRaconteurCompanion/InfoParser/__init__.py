@@ -163,15 +163,21 @@ class InfoParser(object):
                 return True, ret
             if f_type.ContainerType == RR.DataTypes_ContainerTypes_map_int32:
                 ret = {}
-                for k, v in d:
-                    e_res, e_val = self._parse_field_value(e, f_type_e, struct_def, service_def)
+                for k, v in d.items():
+                    e_res, e_val = self._parse_field_value(v, f_type_e, struct_def, service_def)
+                    if not e_res and f_type_e.Type == RR.DataTypes_varvalue_t:
+                        # A varvalue has no type to parse with: left to the structure's extra parser (such as
+                        # DeviceInfo extended tags)
+                        continue
                     assert e_res
-                    ret[int(k, 0)] = e_val
+                    ret[int(k, 0) if isinstance(k, str) else int(k)] = e_val
                 return True, ret
             if f_type.ContainerType == RR.DataTypes_ContainerTypes_map_string:
                 ret = {}
-                for k, v in d:
-                    e_res, e_val = self._parse_field_value(e, f_type_e, struct_def, service_def)
+                for k, v in d.items():
+                    e_res, e_val = self._parse_field_value(v, f_type_e, struct_def, service_def)
+                    if not e_res and f_type_e.Type == RR.DataTypes_varvalue_t:
+                        continue
                     assert e_res
                     ret[str(k)] = e_val
                 return True, ret
@@ -352,4 +358,6 @@ class InfoParser(object):
         if len(tags_out) > 0:
             if s.extended is None:
                 s.extended = {}
-            s.extended["tags"] = tags_out
+            # extended is varvalue{string}: each value must be a VarValue. A plain list here can't be packed (and
+            # crashed Python 3.14 when a client read the device_info property)
+            s.extended["tags"] = RR.VarValue(tags_out, "varvalue{list}")
