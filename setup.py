@@ -1,9 +1,12 @@
+from pathlib import Path
 from setuptools import setup, find_packages, find_namespace_packages
 
 setup(
     name='RobotRaconteurCompanion',
     version='0.4.3',
     description='Robot Raconteur Python Companion Library',
+    long_description=(Path(__file__).parent / 'README.md').read_text(encoding='utf-8'),
+    long_description_content_type='text/markdown',
     author='John Wason',
     author_email='wason@wasontech.com',
     url='https://github.com/robotraconteur/robotraconteur_companion_python',
