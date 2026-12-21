@@ -27,6 +27,6 @@ setup(
     ],
     tests_require=['pytest'],
     extras_require={
-        'test': ['pytest']
+        'test': ['pytest', 'opencv-python-headless']
     }
 )
